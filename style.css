@@ -62,6 +62,10 @@ dialog::backdrop{background:#030310b8;backdrop-filter:blur(9px)}
 h2{font-size:54px;margin:16px 0}
 dialog p{color:#d4cfe5;line-height:1.55}
 dialog strong,small{color:#ffb8ed}
+.invite-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:24px}
+.invite-actions .action{padding:14px 18px;text-align:center}
+#cancel-invite{padding:12px}
+@media(max-width:480px){.invite-actions>*{width:100%}}
 @media(max-width:1100px){nav{gap:1.8vw}}
 @media(max-width:930px){nav{display:none}#copy{max-width:48vw}}
 @media(max-width:650px) and (orientation:portrait){
