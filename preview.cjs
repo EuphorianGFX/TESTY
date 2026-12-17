@@ -1,0 +1,87 @@
+const {chromium}=require('playwright')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge'})
+ try{
+ const p=await b.newPage({viewport:{width:1200,height:700},deviceScaleFactor:.8})
+ p.on('pageerror',console.log)
+ p.on('console',msg=>{if(msg.type()==='error')console.log(msg.text())})
+ await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
+ const shot=async i=>{await p.waitForTimeout(750);await p.screenshot({path:process.env.TEMP+'/ods'+i+'.jpg'})}
+ await p.waitForSelector('canvas')
+ await p.screenshot({path:process.env.TEMP+'/ods27.jpg'})
+ await p.waitForSelector('.intro',{state:'detached'})
+ await shot(10)
+ await p.click('nav button:nth-child(3)')
+ await p.waitForTimeout(1300)
+ await shot(28)
+ await shot(29)
+ await p.click('.tourBtn')
+ await p.waitForTimeout(1300)
+ await p.mouse.move(860,320)
+ await p.mouse.down()
+ await p.mouse.move(150,320,{steps:3})
+ await p.mouse.up()
+ await shot(30)
+ await p.mouse.move(100,310)
+ await p.mouse.down()
+ await p.mouse.move(1080,310,{steps:3})
+ await p.mouse.up()
+ await shot(31)
+ await p.click('.tourBtn')
+ await p.waitForTimeout(1200)
+ await p.emulateMedia({reducedMotion:'reduce'})
+ for(let i=1;i<=6;i++){
+ await p.click('aside button:nth-child('+i+')',{timeout:3000})
+ await shot(10+i)
+ if(i===4){
+  await p.click('.cta',{timeout:3000})
+  await p.waitForSelector('#play',{timeout:3000})
+  await p.click('.close')
+ }
+ }
+ await p.click('.join')
+ await p.waitForSelector('dialog:has-text("Join ODS")')
+ await p.click('.close')
+ await p.click('nav button:nth-child(5)')
+ await p.click('.spot')
+ await p.waitForSelector('dialog a[href="https://caperdesign.co.uk/"]')
+ await shot(20)
+ await p.click('.close')
+ await p.click('.tourBtn')
+ await shot(21)
+ for(const i of [2,3,4]){
+  await p.click('aside button:nth-child('+i+')')
+  await shot(21+i)
+ if(i===4){
+  for(const [start,end,id] of [[100,850,37],[1000,80,38]]){
+   await p.mouse.move(start,310)
+   await p.mouse.down()
+   await p.mouse.move(end,310,{steps:4})
+   await p.mouse.up()
+   await shot(id)
+  }
+ }
+ }
+ await p.click('.brand')
+ await shot(17)
+ await p.mouse.move(730,360)
+ await p.mouse.down()
+ await p.mouse.move(1130,360,{steps:4})
+ await p.mouse.up()
+ await shot(19)
+ await p.click('.tourBtn')
+ await p.setViewportSize({width:390,height:844})
+ await shot(18)
+ await p.click('aside button:nth-child(5)')
+ await shot(22)
+ for(const i of [2,3,4]){
+  await p.click('aside button:nth-child('+i+')')
+  await shot(32+i)
+ }
+ await p.click('.brand')
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await p.mouse.wheel(0,470)
+ await p.waitForTimeout(1650)
+ console.log(await p.textContent('h1'))
+ }finally{await b.close()}
+})()

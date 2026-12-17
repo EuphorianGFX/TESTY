@@ -1,0 +1,38 @@
+const {chromium}=require('playwright');
+(async()=>{
+const browser=await chromium.launch({channel:'msedge'})
+try{
+const p=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:.66})
+p.on('pageerror',console.log)
+await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
+await p.waitForTimeout(450)
+const shot=async n=>p.screenshot({path:process.env.TEMP+'/ods'+n+'.jpg'})
+await shot(0)
+await p.click('.cta',{timeout:3000})
+await p.waitForTimeout(950)
+await shot(1)
+await p.setViewportSize({width:390,height:844})
+await p.click('.brand')
+await p.waitForTimeout(1100)
+await shot(2)
+await p.click('aside button:nth-child(4)')
+await p.waitForTimeout(1400)
+await shot(3)
+await p.click('.spot',{timeout:2500})
+await p.click('#play',{timeout:2500})
+await p.click('#play')
+console.log(await p.textContent('#score'))
+await p.click('#play')
+await p.getByText('Tap now!').click({timeout:5500})
+console.log(await p.textContent('#score'))
+await p.click('.close')
+for(const i of [5,3]){
+ await p.click('aside button:nth-child('+i+')')
+ await p.waitForTimeout(1300)
+ await shot(i+2)
+}
+await p.click('.sound')
+await p.waitForTimeout(250)
+console.log(await p.textContent('.sound'))
+}finally{await browser.close()}
+})()
